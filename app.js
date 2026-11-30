@@ -1165,7 +1165,7 @@ const SKILLS = [
         return '<div class="summary-badge-pill' + (isActive ? ' active' : '') + '" data-action="select-writing-item" data-key="' + tk.key + '">' + tk.label + '</div>';
       }).join('');
       document.getElementById('writing-test-summary').innerHTML =
-        '<div class="week-summary-head"><span style="color:var(--ink-muted)">Test</span></div>'
+        '<div class="week-summary-head"><span style="color:var(--ink-muted)">Writing</span></div>'
         + '<div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">' + cells + '</div>';
     }
 
@@ -1240,7 +1240,7 @@ const SKILLS = [
         return '<div class="summary-badge-pill' + (isActive ? ' active' : '') + '" data-action="select-speaking-item" data-key="' + pk.key + '">' + pk.label + '</div>';
       }).join('');
       document.getElementById('speaking-test-summary').innerHTML =
-        '<div class="week-summary-head"><span style="color:var(--ink-muted)">Test</span></div>'
+        '<div class="week-summary-head"><span style="color:var(--ink-muted)">Speaking</span></div>'
         + '<div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">' + cells + '</div>';
     }
 
@@ -1299,7 +1299,18 @@ const SKILLS = [
     const OTHERS_ITEMS = [
       { key: 'listening', label: 'Listening' },
       { key: 'reading', label: 'Reading' },
+      { key: 'writing', label: 'Writing' },
+      { key: 'speaking', label: 'Speaking' },
     ];
+
+    function updateOthersVisibility() {
+      const inOthers = mainTab === 'others';
+      const lr = activeOthersItem === 'listening' || activeOthersItem === 'reading';
+      document.getElementById('others-tests').style.display = lr ? '' : 'none';
+      document.getElementById('others-actions').style.display = lr ? 'flex' : 'none';
+      document.getElementById('writing-content').style.display = inOthers && activeOthersItem === 'writing' ? '' : 'none';
+      document.getElementById('speaking-content').style.display = inOthers && activeOthersItem === 'speaking' ? '' : 'none';
+    }
 
     function renderOthersTestSummary() {
       if (OTHERS_ITEMS.map((it) => it.key).indexOf(activeOthersItem) === -1) {
@@ -1358,7 +1369,8 @@ const SKILLS = [
 
     function renderOthersSection() {
       renderOthersTestSummary();
-      renderOthersTests();
+      if (activeOthersItem === 'listening' || activeOthersItem === 'reading') renderOthersTests();
+      updateOthersVisibility();
     }
     function save() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); } catch (e) { console.error(e); }
@@ -2109,12 +2121,10 @@ const SKILLS = [
       document.getElementById('legend-grid').innerHTML = skillItems;
     }
 
-    const CATEGORY_TABS = ['cam', 'vol', 'writing', 'speaking', 'simtest', 'actual', 'mock', 'practicec', 'others'];
+    const CATEGORY_TABS = ['cam', 'vol', 'simtest', 'actual', 'mock', 'practicec', 'others'];
     const ALL_MAIN_TABS = [
       { id: 'cam', label: 'Cambridge' },
       { id: 'vol', label: 'VOL' },
-      { id: 'writing', label: 'Writing' },
-      { id: 'speaking', label: 'Speaking' },
       { id: 'simtest', label: 'Simulation Test' },
       { id: 'actual', label: 'Actual Test' },
       { id: 'mock', label: 'Mock Test' },
@@ -2130,7 +2140,7 @@ const SKILLS = [
     let restoreListOpen = false;
 
     function renderMainTabs() {
-      const visibleTabs = ALL_MAIN_TABS.filter((tb) => hiddenTabs.indexOf(tb.id) === -1);
+      const visibleTabs = ALL_MAIN_TABS;
       if (visibleTabs.length && visibleTabs.map((tb) => tb.id).indexOf(String(mainTab)) === -1) {
         const fallback = visibleTabs[0].id;
         mainTab = CATEGORY_TABS.indexOf(fallback) !== -1 ? fallback : parseInt(fallback, 10);
@@ -2139,30 +2149,13 @@ const SKILLS = [
         const isActive = String(mainTab) === tb.id;
         return '<div class="week-tab-wrap">'
           + '<button type="button" class="week-tab' + (isActive ? ' active' : '') + '" data-action="select-tab" data-tab="' + tb.id + '">' + escapeHtml(tb.label) + '</button>'
-          + '<button type="button" class="week-tab-remove" data-action="remove-tab" data-tab="' + tb.id + '" title="Xóa mục ' + escapeHtml(tb.label) + '">&times;</button>'
           + '</div>';
       };
       const categoryVisible = visibleTabs.filter((tb) => CATEGORY_TABS.indexOf(tb.id) !== -1);
 
       let categoryHtml = categoryVisible.map(tabButtonHtml).join('');
-      if (hiddenTabs.length) {
-        const restoreItems = ALL_MAIN_TABS.filter((tb) => hiddenTabs.indexOf(tb.id) !== -1).map((tb) =>
-          '<div class="week-tab-restore-item" data-action="restore-tab" data-tab="' + tb.id + '">' + escapeHtml(tb.label) + '</div>'
-        ).join('');
-        categoryHtml += '<div class="week-tab-restore-wrap">'
-          + '<button type="button" class="week-tab-restore-btn" data-action="toggle-restore-tabs" title="Khôi phục mục đã ẩn">+</button>'
-          + (restoreListOpen ? '<div class="week-tab-restore-list">' + restoreItems + '</div>' : '')
-          + '</div>';
-      }
       document.getElementById('main-tabs').innerHTML = categoryHtml;
       const mainTabsEl = document.getElementById('main-tabs');
-      const restoreBtnEl = mainTabsEl.querySelector('.week-tab-restore-btn');
-      const restoreListEl = mainTabsEl.querySelector('.week-tab-restore-list');
-      if (restoreBtnEl && restoreListEl) {
-        const rb = restoreBtnEl.getBoundingClientRect();
-        restoreListEl.style.top = (rb.bottom + 6) + 'px';
-        restoreListEl.style.right = Math.max(8, document.documentElement.clientWidth - rb.right) + 'px';
-      }
       const activeTabEl = mainTabsEl.querySelector('.week-tab.active');
       if (activeTabEl && mainTabsEl.scrollWidth > mainTabsEl.clientWidth) {
         mainTabsEl.scrollLeft = activeTabEl.offsetLeft - (mainTabsEl.clientWidth - activeTabEl.offsetWidth) / 2;
@@ -2183,13 +2176,12 @@ const SKILLS = [
 
       camContent.style.display = mainTab === 'cam' ? '' : 'none';
       volContent.style.display = mainTab === 'vol' ? '' : 'none';
-      writingContent.style.display = mainTab === 'writing' ? '' : 'none';
-      speakingContent.style.display = mainTab === 'speaking' ? '' : 'none';
       actualContent.style.display = mainTab === 'actual' ? '' : 'none';
       mockContent.style.display = mainTab === 'mock' ? '' : 'none';
       practiceCContent.style.display = mainTab === 'practicec' ? '' : 'none';
       simTestContent.style.display = mainTab === 'simtest' ? '' : 'none';
       othersContent.style.display = mainTab === 'others' ? '' : 'none';
+      updateOthersVisibility();
       if (weekContent) weekContent.style.display = !isCategoryTab ? '' : 'none';
 
       if (!captionWrap) {
