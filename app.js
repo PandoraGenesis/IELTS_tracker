@@ -2140,6 +2140,18 @@ const SKILLS = [
           + '</div>';
       }
       document.getElementById('main-tabs').innerHTML = categoryHtml;
+      const mainTabsEl = document.getElementById('main-tabs');
+      const restoreBtnEl = mainTabsEl.querySelector('.week-tab-restore-btn');
+      const restoreListEl = mainTabsEl.querySelector('.week-tab-restore-list');
+      if (restoreBtnEl && restoreListEl) {
+        const rb = restoreBtnEl.getBoundingClientRect();
+        restoreListEl.style.top = (rb.bottom + 6) + 'px';
+        restoreListEl.style.right = Math.max(8, document.documentElement.clientWidth - rb.right) + 'px';
+      }
+      const activeTabEl = mainTabsEl.querySelector('.week-tab.active');
+      if (activeTabEl && mainTabsEl.scrollWidth > mainTabsEl.clientWidth) {
+        mainTabsEl.scrollLeft = activeTabEl.offsetLeft - (mainTabsEl.clientWidth - activeTabEl.offsetWidth) / 2;
+      }
 
       const camContent = document.getElementById('cam-content');
       const volContent = document.getElementById('vol-content');

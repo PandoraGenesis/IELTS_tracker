@@ -283,9 +283,9 @@
     }
 
     .week-tab-restore-list {
-      position: absolute;
-      top: calc(100% + 6px);
-      right: 0;
+      position: fixed;
+      top: 120px;
+      right: 12px;
       z-index: 200;
       min-width: 150px;
       background: var(--surface);
@@ -1571,3 +1571,34 @@
       white-space: pre-wrap;
       word-wrap: break-word;
     }
+
+/* Điện thoại: hàng tab luôn 1 hàng, vuốt ngang nếu không đủ chỗ */
+@media(max-width:640px) {
+  #main-tabs.week-tabs {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: 8px 2px 6px;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  #main-tabs.week-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  #main-tabs.week-tabs .week-tab-wrap {
+    flex: 0 0 auto;
+  }
+
+  #main-tabs.week-tabs .week-tab {
+    flex: 0 0 auto;
+    padding: 9px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  #main-tabs.week-tabs .week-tab-restore-wrap {
+    position: sticky;
+    right: 0;
+  }
+}

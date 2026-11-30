@@ -1,4 +1,4 @@
-const CACHE_NAME = 'ielts-tracker-cache-v9';
+const CACHE_NAME = 'ielts-tracker-cache-v10';
 const urlsToCache = [
   './',
   './index.html',
