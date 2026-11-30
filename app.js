@@ -1284,6 +1284,7 @@ const SKILLS = [
 
     function saveOthers() {
       try { localStorage.setItem(OTHERS_STORAGE_KEY, JSON.stringify(othersData)); } catch (e) { console.error(e); }
+      try { renderTopStatsBoard(); } catch (e) { /* bảng đếm chưa sẵn sàng */ }
     }
 
     function getOthersEntries(key) {
@@ -2312,9 +2313,27 @@ const SKILLS = [
         }
       });
 
+      const othersCount = (key) => {
+        const arr = othersData[key];
+        if (!Array.isArray(arr)) return 0;
+        return arr.filter(r => r && Object.keys(r).some(k => r[k] !== '' && r[k] !== null && r[k] !== undefined)).length;
+      };
+      const listeningCount = othersCount('listening');
+      const readingCount = othersCount('reading');
+      const lisColor = (SKILLS.find(s => s.key === 'listening') || {}).color || '#0E9488';
+      const readColor = (SKILLS.find(s => s.key === 'reading') || {}).color || '#C08A12';
+      const extraCard = (label, color, count) => `
+          <div class="stat-card" style="display: flex; flex-direction: column; align-items: center; padding: 16px; background: white; border-radius: 8px; border: 1px solid var(--border);">
+            <div style="color: var(--ink-muted); font-weight: 700; font-size: 13px; letter-spacing: 1px; margin-bottom: 12px;">${label}</div>
+            <div class="top-stat-circle" style="width: 64px; height: 64px; border-radius: 50%; border: 4px solid ${color}; display: flex; align-items: center; justify-content: center; color: ${color}; font-weight: bold; font-size: 24px;">
+              ${count}
+            </div>
+          </div>
+`;
+
       const boardHtml = `
       <div class="stats-board-wrapper" style="margin-bottom: 24px;">
-        <div class="stats-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;">
+        <div class="stats-grid top-stats-grid">
           
           <div class="stat-card" style="display: flex; flex-direction: column; align-items: center; padding: 16px; background: white; border-radius: 8px; border: 1px solid var(--border);">
             <div style="color: var(--ink-muted); font-weight: 700; font-size: 13px; letter-spacing: 1px; margin-bottom: 12px;">TEST</div>
@@ -2322,6 +2341,9 @@ const SKILLS = [
               ${testCount}
             </div>
           </div>
+
+          ${extraCard('LISTENING', lisColor, listeningCount)}
+          ${extraCard('READING', readColor, readingCount)}
 
           <div class="stat-card" style="display: flex; flex-direction: column; align-items: center; padding: 16px; background: white; border-radius: 8px; border: 1px solid var(--border);">
             <div style="color: var(--ink-muted); font-weight: 700; font-size: 13px; letter-spacing: 1px; margin-bottom: 12px;">WRITING</div>
