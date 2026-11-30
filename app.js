@@ -394,7 +394,7 @@ const SKILLS = [
     let entries = {};
     try { entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}'); } catch (e) { entries = {}; }
     let activeWeek = 1;
-    let mainTab = 1;
+    let mainTab = 'cam';
 
     const VOLS_STORAGE_KEY = 'ielts-tracker-vols';
     let vols = {};
@@ -1275,6 +1275,76 @@ const SKILLS = [
       renderSpeakingTestSummary();
       renderSpeakingTests();
     }
+
+    /* Others: giống Writing/Speaking, nhưng mục Test chỉ có Listening và Reading (nhập số câu đúng/40, tự quy ra band) */
+    const OTHERS_STORAGE_KEY = 'ielts-tracker-others';
+    let othersData = {};
+    try { othersData = JSON.parse(localStorage.getItem(OTHERS_STORAGE_KEY) || '{}'); } catch (e) { othersData = {}; }
+    let activeOthersItem = 'listening';
+
+    function saveOthers() {
+      try { localStorage.setItem(OTHERS_STORAGE_KEY, JSON.stringify(othersData)); } catch (e) { console.error(e); }
+    }
+
+    function getOthersEntries(key) {
+      const val = othersData[key];
+      if (Array.isArray(val)) {
+        if (val.length === 0) othersData[key] = [{}];
+        return othersData[key];
+      }
+      othersData[key] = [{}];
+      return othersData[key];
+    }
+
+    const OTHERS_ITEMS = [
+      { key: 'listening', label: 'Listening' },
+      { key: 'reading', label: 'Reading' },
+    ];
+
+    function renderOthersTestSummary() {
+      if (OTHERS_ITEMS.map((it) => it.key).indexOf(activeOthersItem) === -1) {
+        activeOthersItem = OTHERS_ITEMS[0].key;
+      }
+      const cells = OTHERS_ITEMS.map((it) => {
+        const isActive = it.key === activeOthersItem;
+        return '<div class="summary-badge-pill' + (isActive ? ' active' : '') + '" data-action="select-others-item" data-key="' + it.key + '">' + it.label + '</div>';
+      }).join('');
+      document.getElementById('others-test-summary').innerHTML =
+        '<div class="week-summary-head"><span style="color:var(--ink-muted)">Test</span></div>'
+        + '<div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">' + cells + '</div>';
+    }
+
+    function renderOthersTests() {
+      const key = activeOthersItem;
+      const skill = SKILLS.find((s) => s.key === key);
+      const it = OTHERS_ITEMS.find((o) => o.key === key);
+      const label = it ? it.label : key;
+      const entries = getOthersEntries(key);
+      const html = entries.map((record, idx) => {
+        const dataAttr = 'data-others-item="' + key + '" data-idx="' + idx + '"';
+        const kindPrefix = 'others-';
+        const bandField = bandFieldHtml(skill, record, dataAttr, kindPrefix);
+        const placeholderLabel = label + (entries.length > 1 ? ' · Bài ' + (idx + 1) : '');
+        const deleteBtn = entries.length > 1 ? ('<button type="button" class="test-delete-btn" data-action="delete-others-entry" data-key="' + key + '" data-idx="' + idx + '">×</button>') : '';
+        const titleHtml = titleFieldHtml(record.title, kindPrefix + 'title', dataAttr, placeholderLabel);
+        return '<div class="day-card" style="margin-bottom:12px;">'
+          + deleteBtn
+          + '<div class="day-title-row"' + (deleteBtn ? ' style="padding-right:28px;"' : '') + '>' + titleHtml
+          + dateFieldHtml(record.date, kindPrefix, dataAttr)
+          + '</div>'
+          + '<div class="band-grid-lr">' + bandField + '</div>'
+          + noteFieldHtml(record.note || '', kindPrefix + 'note', dataAttr, 'Ghi chú cho ' + placeholderLabel + '…', true)
+          + '</div>';
+      }).join('');
+      document.getElementById('others-tests').innerHTML = html;
+      document.getElementById('others-actions').innerHTML =
+        '<button type="button" class="week-tab action-add" data-action="add-others-entry" data-key="' + key + '">+ Thêm ô</button>';
+    }
+
+    function renderOthersSection() {
+      renderOthersTestSummary();
+      renderOthersTests();
+    }
     function save() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(entries)); } catch (e) { console.error(e); }
     }
@@ -2024,7 +2094,7 @@ const SKILLS = [
       document.getElementById('legend-grid').innerHTML = skillItems;
     }
 
-    const CATEGORY_TABS = ['cam', 'vol', 'writing', 'speaking', 'simtest', 'actual', 'mock', 'practicec'];
+    const CATEGORY_TABS = ['cam', 'vol', 'writing', 'speaking', 'simtest', 'actual', 'mock', 'practicec', 'others'];
     const ALL_MAIN_TABS = [
       { id: 'cam', label: 'Cambridge' },
       { id: 'vol', label: 'VOL' },
@@ -2034,10 +2104,7 @@ const SKILLS = [
       { id: 'actual', label: 'Actual Test' },
       { id: 'mock', label: 'Mock Test' },
       { id: 'practicec', label: 'Practice C' },
-      { id: '1', label: 'Tuần 1' },
-      { id: '2', label: 'Tuần 2' },
-      { id: '3', label: 'Tuần 3' },
-      { id: '4', label: 'Tuần 4' },
+      { id: 'others', label: 'Others' },
     ];
     const HIDDEN_TABS_STORAGE_KEY = 'ielts-tracker-hidden-tabs';
     let hiddenTabs = [];
@@ -2061,7 +2128,6 @@ const SKILLS = [
           + '</div>';
       };
       const categoryVisible = visibleTabs.filter((tb) => CATEGORY_TABS.indexOf(tb.id) !== -1);
-      const weekVisible = visibleTabs.filter((tb) => CATEGORY_TABS.indexOf(tb.id) === -1);
 
       let categoryHtml = categoryVisible.map(tabButtonHtml).join('');
       if (hiddenTabs.length) {
@@ -2074,7 +2140,6 @@ const SKILLS = [
           + '</div>';
       }
       document.getElementById('main-tabs').innerHTML = categoryHtml;
-      document.getElementById('week-number-tabs').innerHTML = weekVisible.map(tabButtonHtml).join('');
 
       const camContent = document.getElementById('cam-content');
       const volContent = document.getElementById('vol-content');
@@ -2084,6 +2149,7 @@ const SKILLS = [
       const mockContent = document.getElementById('mock-content');
       const practiceCContent = document.getElementById('practicec-content');
       const simTestContent = document.getElementById('simtest-content');
+      const othersContent = document.getElementById('others-content');
       const weekContent = document.getElementById('week-content');
       const captionWrap = document.getElementById('week-caption-wrap');
       const isCategoryTab = CATEGORY_TABS.indexOf(mainTab) !== -1;
@@ -2096,9 +2162,12 @@ const SKILLS = [
       mockContent.style.display = mainTab === 'mock' ? '' : 'none';
       practiceCContent.style.display = mainTab === 'practicec' ? '' : 'none';
       simTestContent.style.display = mainTab === 'simtest' ? '' : 'none';
-      weekContent.style.display = !isCategoryTab ? '' : 'none';
+      othersContent.style.display = mainTab === 'others' ? '' : 'none';
+      if (weekContent) weekContent.style.display = !isCategoryTab ? '' : 'none';
 
-      if (isCategoryTab) {
+      if (!captionWrap) {
+        /* không còn mục Tuần */
+      } else if (isCategoryTab) {
         captionWrap.innerHTML = '';
       } else {
         activeWeek = mainTab;
@@ -2270,6 +2339,7 @@ const SKILLS = [
       renderVolSection();
       renderWritingSection();
       renderSpeakingSection();
+      renderOthersSection();
       renderActualSection();
       renderMockSection();
       renderPracticeCSection();
@@ -2679,6 +2749,37 @@ const SKILLS = [
         renderSimTestTestSummary();
         const out = t.closest('.band-field').querySelector('.raw-band-out');
         if (out) out.textContent = 'Band: ' + (band !== null ? band.toFixed(1) : '—');
+      } else if (t.dataset.kind === 'others-raw') {
+        const key = t.dataset.othersItem, idx = parseInt(t.dataset.idx, 10), skill = t.dataset.field;
+        const band = rawToBand(skill, t.value);
+        const record = getOthersEntries(key)[idx];
+        record[skill + 'Raw'] = t.value;
+        record[skill] = band !== null ? String(band) : '';
+        saveOthers();
+        const out = t.closest('.band-field').querySelector('.raw-band-out');
+        if (out) out.textContent = 'Band: ' + (band !== null ? band.toFixed(1) : '—');
+      } else if (t.dataset.kind === 'others-title') {
+        const record = getOthersEntries(t.dataset.othersItem)[parseInt(t.dataset.idx, 10)];
+        record.title = t.textContent;
+        saveOthers();
+      } else if (t.dataset.kind === 'others-note') {
+        const record = getOthersEntries(t.dataset.othersItem)[parseInt(t.dataset.idx, 10)];
+        record.note = t.innerHTML;
+        saveOthers();
+      } else if (t.dataset.kind === 'others-date') {
+        const record = getOthersEntries(t.dataset.othersItem)[parseInt(t.dataset.idx, 10)];
+        record.date = isoToDdmmyyyy(t.value);
+        saveOthers();
+        renderOthersTests();
+      } else if (t.dataset.kind === 'others-date-text') {
+        const formatted = formatDateTyping(t.value);
+        if (formatted !== t.value) {
+          t.value = formatted;
+          t.setSelectionRange(formatted.length, formatted.length);
+        }
+        const record = getOthersEntries(t.dataset.othersItem)[parseInt(t.dataset.idx, 10)];
+        record.date = formatted;
+        saveOthers();
       } else if (t.dataset.kind === 'writing-sub') {
         const taskKey = t.dataset.writingTask, idx = parseInt(t.dataset.idx, 10), field = t.dataset.field, sub = t.dataset.sub;
         const record = getWritingEntries(taskKey)[idx];
@@ -2953,6 +3054,20 @@ const SKILLS = [
         st.tests.splice(ti, 1);
         saveSimTests();
         renderSimTestSection();
+      } else if (t.dataset.action === 'select-others-item') {
+        activeOthersItem = t.dataset.key;
+        renderOthersSection();
+      } else if (t.dataset.action === 'add-others-entry') {
+        getOthersEntries(t.dataset.key).push({});
+        saveOthers();
+        renderOthersTests();
+      } else if (t.dataset.action === 'delete-others-entry') {
+        const key = t.dataset.key, idx = parseInt(t.dataset.idx, 10);
+        const list = getOthersEntries(key);
+        list.splice(idx, 1);
+        if (list.length === 0) list.push({});
+        saveOthers();
+        renderOthersTests();
       } else if (t.dataset.action === 'select-writing-item') {
         activeWritingItem = t.dataset.key;
         renderWritingSection();

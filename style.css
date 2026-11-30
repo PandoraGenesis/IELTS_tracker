@@ -340,6 +340,8 @@
 
     #main-tabs.week-tabs {
       flex-wrap: nowrap;
+      gap: 4px;
+      align-items: stretch;
     }
 
     #main-tabs.week-tabs .week-tab-wrap {
@@ -350,8 +352,8 @@
     #main-tabs.week-tabs .week-tab {
       flex: 1 1 auto;
       min-width: 0;
-      padding: 10px 4px;
-      font-size: 13px;
+      padding: 10px 2px;
+      font-size: clamp(9px, 1.5vw, 13px);
       white-space: normal;
     }
 
@@ -548,7 +550,8 @@
     }
 
     #writing-tests,
-    #speaking-tests {
+    #speaking-tests,
+    #others-tests {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       column-gap: 12px;
@@ -556,19 +559,27 @@
     }
 
     /* Writing: khi mở Ghi chú, ô đó chiếm cả hàng (grid 1), các ô khác giữ grid 2. Speaking luôn grid 2. */
-    #writing-tests > .day-card:has(details[open]) {
+    #writing-tests > .day-card:has(details[open]),
+    #others-tests > .day-card:has(details[open]) {
       grid-column: 1 / -1;
+    }
+
+    #others-tests .band-grid-lr .band-field {
+      width: 100%;
+      max-width: 170px;
     }
 
     /* Điện thoại: vẫn giữ 2 cột, 4 ô điểm trong mỗi ô lớn xếp 2x2 cho vừa */
     @media(max-width:640px) {
       #writing-tests,
-      #speaking-tests {
+      #speaking-tests,
+      #others-tests {
         column-gap: 8px;
       }
 
       #writing-tests .day-card,
-      #speaking-tests .day-card {
+      #speaking-tests .day-card,
+      #others-tests .day-card {
         padding: 12px;
       }
 
