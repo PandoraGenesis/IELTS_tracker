@@ -1276,7 +1276,7 @@ const SKILLS = [
       renderSpeakingTests();
     }
 
-    /* Others: giống Writing/Speaking, nhưng mục Test chỉ có Listening và Reading (nhập số câu đúng/40, tự quy ra band) */
+    /* Others: giống Writing/Speaking, nhưng mục Test chỉ có Listening và Reading, mỗi ô là một bài riêng lẻ (không có band) */
     const OTHERS_STORAGE_KEY = 'ielts-tracker-others';
     let othersData = {};
     try { othersData = JSON.parse(localStorage.getItem(OTHERS_STORAGE_KEY) || '{}'); } catch (e) { othersData = {}; }
@@ -1314,25 +1314,40 @@ const SKILLS = [
         + '<div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">' + cells + '</div>';
     }
 
+    function othersScoreText(record) {
+      const c = parseFloat(record.correct), t = parseFloat(record.total);
+      if (isNaN(c) || isNaN(t) || t <= 0) return 'Điểm: —';
+      return 'Điểm: ' + c + '/' + t + ' · ' + Math.round((c / t) * 100) + '%';
+    }
+
     function renderOthersTests() {
       const key = activeOthersItem;
       const skill = SKILLS.find((s) => s.key === key);
+      const color = skill ? skill.color : '#0E9488';
       const it = OTHERS_ITEMS.find((o) => o.key === key);
       const label = it ? it.label : key;
       const entries = getOthersEntries(key);
       const html = entries.map((record, idx) => {
         const dataAttr = 'data-others-item="' + key + '" data-idx="' + idx + '"';
         const kindPrefix = 'others-';
-        const bandField = bandFieldHtml(skill, record, dataAttr, kindPrefix);
         const placeholderLabel = label + (entries.length > 1 ? ' · Bài ' + (idx + 1) : '');
         const deleteBtn = entries.length > 1 ? ('<button type="button" class="test-delete-btn" data-action="delete-others-entry" data-key="' + key + '" data-idx="' + idx + '">×</button>') : '';
         const titleHtml = titleFieldHtml(record.title, kindPrefix + 'title', dataAttr, placeholderLabel);
+        const scoreHtml = '<div class="band-field others-score">'
+          + '<label style="color:' + color + '">Số câu đúng / tổng</label>'
+          + '<div class="others-score-row">'
+          + '<input type="number" min="0" step="1" placeholder="—" value="' + (record.correct !== undefined && record.correct !== null ? record.correct : '') + '" data-kind="others-correct" ' + dataAttr + ' />'
+          + '<span style="color:' + color + '">/</span>'
+          + '<input type="number" min="1" step="1" placeholder="—" value="' + (record.total !== undefined && record.total !== null ? record.total : '') + '" data-kind="others-total" ' + dataAttr + ' />'
+          + '</div>'
+          + '<div class="raw-band-out others-score-out" style="background:' + color + '1F; color:' + color + '; border:1px solid ' + color + '55;">' + othersScoreText(record) + '</div>'
+          + '</div>';
         return '<div class="day-card" style="margin-bottom:12px;">'
           + deleteBtn
           + '<div class="day-title-row"' + (deleteBtn ? ' style="padding-right:28px;"' : '') + '>' + titleHtml
           + dateFieldHtml(record.date, kindPrefix, dataAttr)
           + '</div>'
-          + '<div class="band-grid-lr">' + bandField + '</div>'
+          + scoreHtml
           + noteFieldHtml(record.note || '', kindPrefix + 'note', dataAttr, 'Ghi chú cho ' + placeholderLabel + '…', true)
           + '</div>';
       }).join('');
@@ -2761,15 +2776,12 @@ const SKILLS = [
         renderSimTestTestSummary();
         const out = t.closest('.band-field').querySelector('.raw-band-out');
         if (out) out.textContent = 'Band: ' + (band !== null ? band.toFixed(1) : '—');
-      } else if (t.dataset.kind === 'others-raw') {
-        const key = t.dataset.othersItem, idx = parseInt(t.dataset.idx, 10), skill = t.dataset.field;
-        const band = rawToBand(skill, t.value);
-        const record = getOthersEntries(key)[idx];
-        record[skill + 'Raw'] = t.value;
-        record[skill] = band !== null ? String(band) : '';
+      } else if (t.dataset.kind === 'others-correct' || t.dataset.kind === 'others-total') {
+        const record = getOthersEntries(t.dataset.othersItem)[parseInt(t.dataset.idx, 10)];
+        record[t.dataset.kind === 'others-correct' ? 'correct' : 'total'] = t.value;
         saveOthers();
-        const out = t.closest('.band-field').querySelector('.raw-band-out');
-        if (out) out.textContent = 'Band: ' + (band !== null ? band.toFixed(1) : '—');
+        const out = t.closest('.others-score').querySelector('.others-score-out');
+        if (out) out.textContent = othersScoreText(record);
       } else if (t.dataset.kind === 'others-title') {
         const record = getOthersEntries(t.dataset.othersItem)[parseInt(t.dataset.idx, 10)];
         record.title = t.textContent;

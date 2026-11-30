@@ -564,9 +564,19 @@
       grid-column: 1 / -1;
     }
 
-    #others-tests .band-grid-lr .band-field {
-      width: 100%;
-      max-width: 170px;
+    .others-score {
+      margin-top: 12px;
+    }
+
+    .others-score-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .others-score-row span {
+      font-weight: 700;
+      font-size: 14px;
     }
 
     /* Điện thoại: vẫn giữ 2 cột, 4 ô điểm trong mỗi ô lớn xếp 2x2 cho vừa */
