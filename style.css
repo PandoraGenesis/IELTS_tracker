@@ -578,6 +578,72 @@
       margin-top: 12px;
     }
 
+    /* Tiêu đề + ô ngày luôn nằm cùng 1 hàng */
+    #vol-tests .day-title-row,
+    #actual-tests .day-title-row,
+    #mock-tests .day-title-row,
+    #practicec-tests .day-title-row,
+    #simtest-tests .day-title-row {
+      flex-wrap: nowrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    #vol-tests .day-title,
+    #actual-tests .day-title,
+    #mock-tests .day-title,
+    #practicec-tests .day-title,
+    #simtest-tests .day-title {
+      flex: 1 1 auto;
+      min-width: 0;
+      line-height: 1.25;
+    }
+
+    #vol-tests .date-wrap,
+    #actual-tests .date-wrap,
+    #mock-tests .date-wrap,
+    #practicec-tests .date-wrap,
+    #simtest-tests .date-wrap {
+      flex: 0 1 140px;
+      min-width: 0;
+    }
+
+    #vol-tests .date-input,
+    #actual-tests .date-input,
+    #mock-tests .date-input,
+    #practicec-tests .date-input,
+    #simtest-tests .date-input {
+      width: 100%;
+      min-width: 0;
+    }
+
+    @media(max-width:640px) {
+      #vol-tests .day-title,
+    #actual-tests .day-title,
+    #mock-tests .day-title,
+    #practicec-tests .day-title,
+    #simtest-tests .day-title {
+        font-size: 13px;
+      }
+
+      #vol-tests .date-wrap,
+    #actual-tests .date-wrap,
+    #mock-tests .date-wrap,
+    #practicec-tests .date-wrap,
+    #simtest-tests .date-wrap {
+        flex: 0 0 104px;
+      }
+
+      #vol-tests .date-input,
+    #actual-tests .date-input,
+    #mock-tests .date-input,
+    #practicec-tests .date-input,
+    #simtest-tests .date-input {
+        font-size: 11px;
+        padding: 5px 20px 5px 6px;
+      }
+    }
+
     .others-score-row {
       display: flex;
       align-items: center;
@@ -591,6 +657,57 @@
 
     /* Điện thoại: vẫn giữ 2 cột, 4 ô điểm trong mỗi ô lớn xếp 2x2 cho vừa */
     @media(max-width:640px) {
+      /* Lis + Read cùng 1 hàng trong thẻ nửa màn hình: thu nhỏ chữ/ô nhập cho vừa */
+      #vol-tests .band-grid-lr,
+      #actual-tests .band-grid-lr,
+      #mock-tests .band-grid-lr,
+      #practicec-tests .band-grid-lr,
+      #simtest-tests .band-grid-lr {
+        gap: 6px;
+      }
+
+      #vol-tests .band-grid-lr .band-field label,
+      #actual-tests .band-grid-lr .band-field label,
+      #mock-tests .band-grid-lr .band-field label,
+      #practicec-tests .band-grid-lr .band-field label,
+      #simtest-tests .band-grid-lr .band-field label {
+        font-size: 10px;
+        letter-spacing: 0;
+      }
+
+      #vol-tests .band-grid-lr .band-field input,
+      #actual-tests .band-grid-lr .band-field input,
+      #mock-tests .band-grid-lr .band-field input,
+      #practicec-tests .band-grid-lr .band-field input,
+      #simtest-tests .band-grid-lr .band-field input {
+        font-size: 13px;
+        padding: 8px 2px;
+        -moz-appearance: textfield;
+      }
+
+      #vol-tests .band-grid-lr input::-webkit-outer-spin-button,
+      #vol-tests .band-grid-lr input::-webkit-inner-spin-button,
+      #actual-tests .band-grid-lr input::-webkit-outer-spin-button,
+      #actual-tests .band-grid-lr input::-webkit-inner-spin-button,
+      #mock-tests .band-grid-lr input::-webkit-outer-spin-button,
+      #mock-tests .band-grid-lr input::-webkit-inner-spin-button,
+      #practicec-tests .band-grid-lr input::-webkit-outer-spin-button,
+      #practicec-tests .band-grid-lr input::-webkit-inner-spin-button,
+      #simtest-tests .band-grid-lr input::-webkit-outer-spin-button,
+      #simtest-tests .band-grid-lr input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+
+      #vol-tests .band-grid-lr .raw-band-out,
+      #actual-tests .band-grid-lr .raw-band-out,
+      #mock-tests .band-grid-lr .raw-band-out,
+      #practicec-tests .band-grid-lr .raw-band-out,
+      #simtest-tests .band-grid-lr .raw-band-out {
+        font-size: 11px;
+        padding: 4px 4px;
+      }
+
       #writing-tests,
       #speaking-tests,
       #others-tests,
