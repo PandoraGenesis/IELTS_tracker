@@ -20,6 +20,9 @@ const SKILLS = [
       { key: 'speaking', label: 'Speaking', baseline: 6.0, target: 7.0, color: '#6B54CC' },
     ];
 
+    /* VOL chỉ theo dõi Listening và Reading */
+    const VOL_SKILLS = SKILLS.filter((s) => s.key === 'listening' || s.key === 'reading');
+
     const DEFAULT_SKILL_GOALS = SKILLS.map((s) => ({ baseline: s.baseline, target: s.target }));
     const SKILLS_STORAGE_KEY = 'ielts-tracker-skill-goals';
 
@@ -456,9 +459,9 @@ const SKILLS = [
       const vol = getVol(volNum);
       const allTests = format ? vol.formats[format].tests : vol.formats.paper.tests.concat(vol.formats.online.tests);
       const sums = {}, counts = {};
-      SKILLS.forEach((s) => { sums[s.key] = 0; counts[s.key] = 0; });
+      VOL_SKILLS.forEach((s) => { sums[s.key] = 0; counts[s.key] = 0; });
       allTests.forEach((test) => {
-        SKILLS.forEach((s) => {
+        VOL_SKILLS.forEach((s) => {
           const v = test[s.key];
           if (v !== undefined && v !== null && v !== '') {
             sums[s.key] += parseFloat(v);
@@ -466,9 +469,9 @@ const SKILLS = [
           }
         });
       });
-      const avgs = {};
-      SKILLS.forEach((s) => { avgs[s.key] = counts[s.key] > 0 ? sums[s.key] / counts[s.key] : null; });
-      const validAvgs = SKILLS.map((s) => avgs[s.key]).filter((v) => v !== null);
+      const avgs = { writing: null, speaking: null };
+      VOL_SKILLS.forEach((s) => { avgs[s.key] = counts[s.key] > 0 ? sums[s.key] / counts[s.key] : null; });
+      const validAvgs = VOL_SKILLS.map((s) => avgs[s.key]).filter((v) => v !== null);
       let overall = null;
       if (validAvgs.length > 0) {
         const mean = validAvgs.reduce((a, b) => a + b, 0) / validAvgs.length;
@@ -513,14 +516,14 @@ const SKILLS = [
       const formatLabel = VOL_FORMATS.find((f) => f.id === activeVolFormat).label;
       const attrs = 'data-vol="' + activeVol + '" data-format="' + activeVolFormat + '"';
       const html = tests.map((test, idx) => {
-        const bandFields = SKILLS.map((s) => bandFieldHtml(s, test, attrs + ' data-test="' + idx + '"', 'vol-')).join('');
+        const bandFields = VOL_SKILLS.map((s) => bandFieldHtml(s, test, attrs + ' data-test="' + idx + '"', 'vol-')).join('');
         const title = 'TEST ' + (idx + 1) + ' / VOL ' + activeVol + ' · ' + formatLabel;
         return '<div class="day-card" id="vol-test-' + idx + '" style="margin-bottom:12px;">'
           + '<button type="button" class="test-delete-btn" data-action="delete-vol-test" ' + attrs + ' data-test="' + idx + '">×</button>'
           + '<div class="day-title-row" style="padding-right:28px;"><span class="day-title">' + title + '</span>'
           + dateFieldHtml(test.date, 'vol-', attrs + ' data-test="' + idx + '"')
           + '</div>'
-          + '<div class="band-grid">' + bandFields + '</div>'
+          + '<div class="band-grid-lr">' + bandFields + '</div>'
           + noteFieldHtml(test.note || '', 'vol-note', attrs + ' data-test="' + idx + '"', 'Ghi chú cho bài test này…', true)
           + '</div>';
       }).join('');
@@ -539,7 +542,7 @@ const SKILLS = [
       const formatLabel = VOL_FORMATS.find((f) => f.id === activeVolFormat).label;
       const result = computeVolAverages(activeVol, activeVolFormat);
       const avgs = result.avgs, overall = result.overall;
-      const skillCells = SKILLS.map((s) =>
+      const skillCells = VOL_SKILLS.map((s) =>
         '<div class="stat-card" style="border-top-color:' + s.color + '">'
         + '<div class="stat-label">' + s.label + '</div>'
         + '<div class="stat-value-row"><span class="stat-value">' + (avgs[s.key] !== null ? avgs[s.key].toFixed(1) : '—') + '</span></div>'
@@ -547,7 +550,7 @@ const SKILLS = [
       ).join('');
       wrap.innerHTML =
         '<div class="section-label">Tổng hợp VOL ' + activeVol + ' · ' + formatLabel + '</div>'
-        + '<div class="stats-grid" style="margin-bottom:12px;">' + skillCells + '</div>'
+        + '<div class="stats-grid" style="margin-bottom:12px; grid-template-columns:repeat(2, minmax(0, 1fr));">' + skillCells + '</div>'
         + '<div class="card" style="padding:16px; text-align:center;">'
         + '<div class="stat-label">Overall VOL ' + activeVol + ' · ' + formatLabel + '</div>'
         + '<div class="stat-value" style="font-size:28px;">' + (overall !== null ? overall.toFixed(1) : '—') + '</div>'
@@ -2289,10 +2292,13 @@ const SKILLS = [
       };
 
       Object.values(cams).forEach(c => c && c.tests && c.tests.forEach(checkTest));
+      const checkVolTest = (t) => {
+        if (VOL_SKILLS.filter((s) => t[s.key] !== undefined && t[s.key] !== null && t[s.key] !== '').length >= 2) testCount++;
+      };
       Object.values(vols).forEach(v => {
         if (v && v.formats) {
-          if (v.formats.paper && v.formats.paper.tests) v.formats.paper.tests.forEach(checkTest);
-          if (v.formats.online && v.formats.online.tests) v.formats.online.tests.forEach(checkTest);
+          if (v.formats.paper && v.formats.paper.tests) v.formats.paper.tests.forEach(checkVolTest);
+          if (v.formats.online && v.formats.online.tests) v.formats.online.tests.forEach(checkVolTest);
         }
       });
       Object.values(actuals).forEach(a => a && a.tests && a.tests.forEach(checkTest));
