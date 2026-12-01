@@ -618,29 +618,74 @@
     }
 
     @media(max-width:640px) {
+      /* Chữ nhỏ lại, không xuống dòng: tiêu đề + ngày + nút xóa cùng 1 hàng */
+      #vol-tests .day-title-row,
+      #actual-tests .day-title-row,
+      #mock-tests .day-title-row,
+      #practicec-tests .day-title-row,
+      #simtest-tests .day-title-row {
+        padding-right: 0 !important;
+        gap: 4px;
+      }
+
       #vol-tests .day-title,
-    #actual-tests .day-title,
-    #mock-tests .day-title,
-    #practicec-tests .day-title,
-    #simtest-tests .day-title {
-        font-size: 13px;
+      #actual-tests .day-title,
+      #mock-tests .day-title,
+      #practicec-tests .day-title,
+      #simtest-tests .day-title {
+        font-size: clamp(8px, 2.7vw, 11px);
+        white-space: nowrap;
+        flex: 1 1 auto;
+        min-width: 0;
       }
 
       #vol-tests .date-wrap,
-    #actual-tests .date-wrap,
-    #mock-tests .date-wrap,
-    #practicec-tests .date-wrap,
-    #simtest-tests .date-wrap {
-        flex: 0 0 104px;
+      #actual-tests .date-wrap,
+      #mock-tests .date-wrap,
+      #practicec-tests .date-wrap,
+      #simtest-tests .date-wrap {
+        flex: 0 0 74px;
       }
 
       #vol-tests .date-input,
-    #actual-tests .date-input,
-    #mock-tests .date-input,
-    #practicec-tests .date-input,
-    #simtest-tests .date-input {
-        font-size: 11px;
-        padding: 5px 20px 5px 6px;
+      #actual-tests .date-input,
+      #mock-tests .date-input,
+      #practicec-tests .date-input,
+      #simtest-tests .date-input {
+        font-size: 9px;
+        padding: 4px 14px 4px 4px;
+      }
+
+      #vol-tests .date-icon-btn,
+      #actual-tests .date-icon-btn,
+      #mock-tests .date-icon-btn,
+      #practicec-tests .date-icon-btn,
+      #simtest-tests .date-icon-btn {
+        right: 2px;
+        width: 12px;
+        height: 12px;
+      }
+
+      #vol-tests .date-icon,
+      #actual-tests .date-icon,
+      #mock-tests .date-icon,
+      #practicec-tests .date-icon,
+      #simtest-tests .date-icon {
+        width: 10px;
+        height: 10px;
+      }
+
+      /* Nút xóa đưa ra góc thẻ để không chiếm chỗ của hàng tiêu đề */
+      #vol-tests .test-delete-btn,
+      #actual-tests .test-delete-btn,
+      #mock-tests .test-delete-btn,
+      #practicec-tests .test-delete-btn,
+      #simtest-tests .test-delete-btn {
+        top: -8px;
+        right: -6px;
+        width: 22px;
+        height: 22px;
+        font-size: 13px;
       }
     }
 
