@@ -2285,6 +2285,9 @@ const SKILLS = [
       ).join('');
     }
 
+    /* Chỉ tính bài đã có điểm (ô trống, hoặc chỉ có ngày/ghi chú/tiêu đề thì không tính) */
+    const hasScore = (v) => v !== undefined && v !== null && String(v).trim() !== '';
+
     function renderTopStatsBoard() {
       let testCount = 0;
       const checkTest = (t) => {
@@ -2308,21 +2311,21 @@ const SKILLS = [
       let writingCount = 0;
       Object.values(writings).forEach(arr => {
         if (Array.isArray(arr)) {
-          writingCount += arr.filter(r => Object.keys(r).some(k => r[k] !== '' && r[k] !== null)).length;
+          writingCount += arr.filter(r => r && hasScore(r.writing)).length;
         }
       });
 
       let speakingCount = 0;
       Object.values(speakings).forEach(arr => {
         if (Array.isArray(arr)) {
-          speakingCount += arr.filter(r => Object.keys(r).some(k => r[k] !== '' && r[k] !== null)).length;
+          speakingCount += arr.filter(r => r && hasScore(r.speaking)).length;
         }
       });
 
       const othersCount = (key) => {
         const arr = othersData[key];
         if (!Array.isArray(arr)) return 0;
-        return arr.filter(r => r && Object.keys(r).some(k => r[k] !== '' && r[k] !== null && r[k] !== undefined)).length;
+        return arr.filter(r => r && hasScore(r.correct) && hasScore(r.total)).length;
       };
       const listeningCount = othersCount('listening');
       const readingCount = othersCount('reading');
