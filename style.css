@@ -617,6 +617,42 @@
       min-width: 0;
     }
 
+    /* Mỗi thẻ là 1 container để chữ co theo bề rộng thẻ */
+#vol-tests .day-card,
+#actual-tests .day-card,
+#mock-tests .day-card,
+#practicec-tests .day-card,
+#simtest-tests .day-card {
+      container-type: inline-size;
+    }
+
+#vol-tests .day-title,
+#actual-tests .day-title,
+#mock-tests .day-title,
+#practicec-tests .day-title,
+#simtest-tests .day-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: clamp(10px, 4.6cqw, 15px);
+    }
+
+#vol-tests .date-wrap,
+#actual-tests .date-wrap,
+#mock-tests .date-wrap,
+#practicec-tests .date-wrap,
+#simtest-tests .date-wrap {
+      flex: 0 0 clamp(96px, 34cqw, 140px);
+    }
+
+#vol-tests .date-input,
+#actual-tests .date-input,
+#mock-tests .date-input,
+#practicec-tests .date-input,
+#simtest-tests .date-input {
+      font-size: clamp(10px, 3.2cqw, 12px);
+    }
+
     @media(max-width:640px) {
       /* Chữ nhỏ lại, không xuống dòng: tiêu đề + ngày + nút xóa cùng 1 hàng */
       #vol-tests .day-title-row,
