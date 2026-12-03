@@ -1288,6 +1288,7 @@ const SKILLS = [
     function saveOthers() {
       try { localStorage.setItem(OTHERS_STORAGE_KEY, JSON.stringify(othersData)); } catch (e) { console.error(e); }
       try { renderTopStatsBoard(); } catch (e) { /* bảng đếm chưa sẵn sàng */ }
+      try { renderCategoryAverages(); } catch (e) { /* chưa sẵn sàng */ }
     }
 
     function getOthersEntries(key) {
@@ -1897,7 +1898,7 @@ const SKILLS = [
 
     const CATEGORY_LIST = [
       { key: 'cam', label: 'Cambridge' },
-      { key: 'vol', label: 'VOL' },
+      { key: 'vol', label: 'VOL', lrOnly: true, othersBaseline: true },
       { key: 'writing', label: 'Writing', criteria: 'writing' },
       { key: 'speaking', label: 'Speaking', criteria: 'speaking' },
       { key: 'simtest', label: 'Simulation Test', lrOnly: true },
@@ -1982,6 +1983,36 @@ const SKILLS = [
       return avgs;
     }
 
+    /* Baseline từ mục Others: tổng số câu đúng / tổng số câu của các bài Listening, Reading đã nhập đủ cả 2 ô */
+    function othersBaselineStats(key) {
+      const arr = Array.isArray(othersData[key]) ? othersData[key] : [];
+      let c = 0, t = 0, n = 0;
+      arr.forEach((r) => {
+        if (!r) return;
+        const cv = parseFloat(r.correct), tv = parseFloat(r.total);
+        if (isNaN(cv) || isNaN(tv) || tv <= 0) return;
+        c += cv; t += tv; n += 1;
+      });
+      return { c: c, t: t, n: n, pct: t > 0 ? (c / t) * 100 : null };
+    }
+
+    /* Mỗi kỹ năng một thẻ riêng (xếp dọc), cùng kiểu với các thẻ khác */
+    function othersBaselineCardsHtml() {
+      return LR_SKILLS.map((s) => {
+        const st = othersBaselineStats(s.key);
+        return '<div class="card" style="padding:14px;">'
+          + '<div class="stat-label" style="margin-bottom:6px;">Others</div>'
+          + '<div style="display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px 0;">'
+          + '<span style="font-size:12px; font-weight:600; color:' + s.color + '; flex-shrink:0;">' + s.label + '</span>'
+          + '<div style="text-align:right; flex:1 1 auto; min-width:0;">'
+          + '<div class="stat-value-row" style="margin-top:0; justify-content:flex-end;"><span class="stat-value">' + (st.pct !== null ? Math.round(st.pct) + '%' : '—') + '</span></div>'
+          + '<div style="font-size:11px; margin-top:2px; color:var(--ink-muted);">' + (st.n > 0 ? st.c + '/' + st.t + ' · ' + st.n + ' bài' : 'Chưa có bài') + '</div>'
+          + '</div>'
+          + '</div>'
+          + '</div>';
+      }).join('');
+    }
+
     function renderCategoryAverages() {
       const html = CATEGORY_LIST.map((cat) => {
         let rows;
@@ -2052,10 +2083,15 @@ const SKILLS = [
               + '</div>';
           }).join('');
         }
-        return '<div class="card" style="padding:14px;">'
+        const cardHtml = '<div class="card" style="padding:14px;">'
           + '<div class="stat-label" style="margin-bottom:6px;">' + cat.label + '</div>'
           + rows
           + '</div>';
+        if (cat.othersBaseline) {
+          /* 3 thẻ riêng, xếp dọc, chiếm 1 cột của lưới */
+          return '<div style="display:flex; flex-direction:column; gap:12px; min-width:0;">' + cardHtml + othersBaselineCardsHtml() + '</div>';
+        }
+        return cardHtml;
       }).join('');
 
       document.getElementById('category-averages').innerHTML = html;
