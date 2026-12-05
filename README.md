@@ -1,151 +1,179 @@
 <div align="center">
 
+<img src="logo.png" alt="IELTS Tracker logo" width="120">
+
 # IELTS TRACKER
 
-**A customizable IELTS study logbook and progress tracker — fork it and make it your own.**  
-*Nhật ký theo dõi tiến độ luyện IELTS, ai cũng có thể tùy chỉnh theo lộ trình của riêng mình.*
+**Nhật ký theo dõi tiến độ luyện thi IELTS**  
+*A study logbook and progress tracker for IELTS preparation*
 
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?style=for-the-badge&logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
-![GitHub Pages](https://img.shields.io/badge/GitHub_Pages-222222?style=for-the-badge&logo=githubpages&logoColor=white)
+![Firebase](https://img.shields.io/badge/Firebase-DD2C00?style=for-the-badge&logo=firebase&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-5A0FC8?style=for-the-badge&logo=pwa&logoColor=white)
 
-[🇻🇳 Tiếng Việt](#-tiếng-việt) • [🇬🇧 English](#-english)
+**[Mở ứng dụng / Open the app](https://pandoragenesis.github.io/IELTS_tracker/)**
+
+[Tiếng Việt](#tieng-viet) • [English](#english)
 
 </div>
 
 ---
 
-<h2 id="tiếng-việt">🇻🇳 Tiếng Việt</h2>
+<a id="tieng-viet"></a>
 
-## 📌 Giới Thiệu Dự Án
+## Tiếng Việt
 
-**IELTS_tracker** là một trang web tự quản lý lộ trình luyện IELTS trong 28 ngày. Ứng dụng theo dõi tiến độ theo từng kỹ năng (Listening, Reading, Writing, Speaking), ghi lại kết quả các bài test thuộc nhiều nguồn khác nhau (Cambridge, VOL, Actual Test, Mock Test, Practice C) và trực quan hóa xu hướng điểm số theo thời gian bằng chart. Toàn bộ band hiện tại, band mục tiêu, tên từng tuần và nội dung từng ngày đều chỉnh sửa được ngay trên giao diện — dùng chung một mã nguồn nhưng mỗi người tự biến thành lộ trình của riêng mình.
+### Giới thiệu
 
-## ✨ Tính Năng Chính
+IELTS Tracker là một trang web tĩnh dùng để ghi lại kết quả luyện thi IELTS và theo dõi sự tiến bộ theo thời gian. Bạn nhập điểm của từng bài làm, ứng dụng sẽ quy đổi band, tính trung bình và vẽ biểu đồ so với mục tiêu của từng kỹ năng. Ứng dụng dùng được ngay mà không cần tài khoản. Nếu muốn dùng trên nhiều thiết bị, bạn có thể đăng nhập Google để đồng bộ dữ liệu.
 
-* **Tùy chỉnh band hiện tại & mục tiêu:** bấm nút "⚙ Tùy chỉnh mục tiêu" để nhập band hiện tại và band mục tiêu cho từng kỹ năng theo đúng tình hình bản thân; toàn bộ thẻ điểm, biểu đồ và mục tiêu Overall tự cập nhật theo.
-* **Tùy chỉnh nội dung & cấu trúc 4 tuần:** bấm trực tiếp vào tên chủ đề mỗi tuần hoặc tiêu đề/mô tả từng ngày để đổi thành kế hoạch học của riêng mình, không bị bó buộc theo lộ trình mẫu.
-* **Theo dõi 28 ngày học theo tuần:** mỗi ngày có tiêu đề và mô tả nội dung có thể chỉnh sửa trực tiếp trên giao diện.
-* **Ghi nhận điểm số đa nguồn:** hỗ trợ nhiều loại bài test (Cambridge, VOL, Actual Test, Mock Test, Practice C), mỗi loại có thể thêm hoặc xóa từng lần làm bài.
-* **Biểu đồ đường bay điểm số:** so sánh song song giữa các loại test và mục tiêu từng kỹ năng theo thời gian.
-* **Thống kê tổng quan:** bảng band hiện tại và delta so với mục tiêu, cập nhật theo thời gian thực.
-* **Lưu trữ cục bộ:** toàn bộ dữ liệu (điểm số lẫn các tùy chỉnh) được lưu bằng `localStorage` của trình duyệt, không cần backend hay tài khoản.
+### Các mục luyện tập
 
-## 🛠️ Tùy Chỉnh Theo Tình Hình Bản Thân
+| Tab | Nội dung ghi nhận |
+| --- | --- |
+| Cambridge | Cả bốn kỹ năng |
+| VOL | Listening và Reading, tách riêng Paper và Online |
+| YouPass Collect | Listening và Reading, mỗi kỹ năng một danh sách riêng |
+| Simulation Test | Listening và Reading |
+| Actual Test | Listening và Reading |
+| Mock Test | Listening và Reading |
+| Practice C | Listening và Reading |
+| Others | Bài Listening và Reading lẻ (số câu đúng trên tổng số câu), cùng với Writing và Speaking |
 
-Vì đây là dự án dùng chung, mỗi người mở trang lên sẽ thấy đúng lộ trình mẫu — nhưng có thể đổi thành của riêng mình mà không cần sửa code:
+Trong mỗi bài, bạn có thể ghi ngày làm và ghi chú. Các ô bài làm có thể thêm hoặc xóa tùy ý.
 
-1. Bấm **⚙ Tùy chỉnh mục tiêu** ở đầu trang để nhập band hiện tại và band mục tiêu cho Listening/Reading/Writing/Speaking.
-2. Bấm vào **tên chủ đề của từng tuần** (dưới hàng tab Tuần 1–4) để đổi trọng tâm luyện tập cho phù hợp giai đoạn của bạn.
-3. Bấm vào **tiêu đề hoặc phần mô tả của từng ngày** để viết lại kế hoạch học theo đúng nhịp độ và điểm yếu của bản thân.
-4. Có nút **"Đặt lại mặc định"** trong khung tùy chỉnh mục tiêu nếu muốn quay về band mẫu ban đầu.
+### Tính năng
 
-Lưu ý: các thay đổi này lưu theo `localStorage`, nên chỉ áp dụng cho trình duyệt/thiết bị đang dùng — mỗi người dùng chung link vẫn giữ được bản tùy chỉnh riêng của mình mà không ảnh hưởng đến người khác.
+**Quy đổi và tính band.** Với Listening và Reading, bạn chỉ cần nhập số câu đúng trên 40. Với Writing và Speaking, bạn nhập điểm từng tiêu chí (TA, CC, LR, GR cho Writing và FC, LR, PR, GR cho Speaking). Band của một bài Writing hoặc Speaking được làm tròn xuống mức 0.5 gần nhất. Overall được làm tròn lên mức 0.5 gần nhất.
 
-## 📁 Cấu Trúc Thư Mục
+**Theo dõi tiến độ.** Đầu trang hiển thị band hiện tại và band mục tiêu do bạn tự đặt, số bài đã làm theo từng kỹ năng, điểm trung bình của các mục và biểu đồ đường bay điểm số.
 
-```text
-IELTS_tracker/
-├── index.html           # Cấu trúc trang (markup)
-├── style.css            # Toàn bộ style giao diện
-├── script.js            # Toàn bộ logic ứng dụng (render, state, lưu trữ)
-├── .gitignore
-├── LICENSE
-└── README.md
-```
+**Tùy chỉnh mục tiêu.** Nút **Tùy chỉnh mục tiêu** cho phép đổi band hiện tại và band mục tiêu của từng kỹ năng, hoặc đặt lại mặc định.
 
-## 🚀 Hướng Dẫn Cài Đặt & Vận Hành
+**Sao lưu và khôi phục.** Nút **Sao lưu** tải toàn bộ dữ liệu về máy dưới dạng file JSON. Nút **Khôi phục** nạp lại file đó và ghi đè dữ liệu đang có trên trình duyệt.
 
-Đây là ứng dụng web tĩnh, không cần build hay cài dependency.
+**Đồng bộ giữa các thiết bị.** Sau khi đăng nhập Google, dữ liệu được đồng bộ tự động qua Firestore. Khi dữ liệu trên máy và trên tài khoản khác nhau mà ứng dụng không tự quyết định được, bạn sẽ được chọn bản muốn giữ, và bản còn lại được tải về máy làm bản sao lưu.
 
-#### 1. Chạy trực tiếp trên máy
+**Cài đặt như ứng dụng.** Đây là một PWA, có thể thêm vào màn hình chính của điện thoại hoặc cài trên máy tính. Phần giao diện được lưu cache nên vẫn mở được khi mất mạng.
+
+### Chạy trên máy
+
+Dự án không cần bước build và không cần cài dependency.
 
 ```bash
-    git clone https://github.com/PandoraGenesis/IELTS_tracker.git
-    cd IELTS_tracker
+git clone https://github.com/PandoraGenesis/IELTS_tracker.git
+cd IELTS_tracker
+python -m http.server 8000
 ```
 
-Mở trực tiếp file `index.html` bằng trình duyệt.
+Sau đó mở `http://localhost:8000`. Bạn cũng có thể mở trực tiếp file `index.html`, nhưng khi đó không đăng nhập Google được và các tính năng PWA không hoạt động.
 
-#### 2. Chạy qua GitHub Pages
+### Dùng Firebase của riêng bạn
 
-Trang đã được publish tại:
+Nếu bạn fork dự án, hãy tạo một Firebase project riêng:
 
-**🔗 https://pandoragenesis.github.io/IELTS_tracker/**
+1. Bật đăng nhập Google trong mục Authentication và tạo một Firestore database.
+2. Thay giá trị của `FIREBASE_CONFIG` trong file `app.js`.
+3. Thêm tên miền của trang vào danh sách Authorized domains.
+4. Đặt Firestore Rules để mỗi người chỉ đọc và ghi được dữ liệu của chính mình:
 
-## ⚠️ Lưu Ý Về Dữ Liệu
+```text
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
+```
 
-Toàn bộ dữ liệu nhập vào (điểm test, mô tả/tiêu đề từng ngày, band mục tiêu tùy chỉnh, tên tuần tùy chỉnh...) được lưu trong `localStorage` của trình duyệt đang dùng. Dữ liệu sẽ không đồng bộ giữa các thiết bị/trình duyệt khác nhau, và sẽ mất nếu xóa dữ liệu trình duyệt.
+### Lưu ý về dữ liệu
 
-## 📜 Giấy Phép
-
-Dự án được thực hiện phục vụ mục đích học tập cá nhân, không nhằm mục đích thương mại.
+Khi chưa đăng nhập, dữ liệu chỉ nằm trong `localStorage` của trình duyệt đang dùng và sẽ mất nếu bạn xóa dữ liệu trình duyệt. Bạn nên sao lưu định kỳ.
 
 ---
 
-<h2 id="english">🇬🇧 English</h2>
+<a id="english"></a>
 
-## 📌 Project Introduction
+## English
 
-**IELTS_tracker** is a web app for managing a 28-day IELTS study logbook. It tracks progress across each skill (Listening, Reading, Writing, Speaking), logs test results from multiple sources (Cambridge, VOL, Actual Test, Mock Test, Practice C), and visualizes score trends over time with charts. Current band, target band, each week's theme, and each day's plan are all editable directly in the interface — one shared codebase, freely adaptable into anyone's own study plan.
+### Overview
 
-## ✨ Key Features
+IELTS Tracker is a static web app for logging IELTS practice results and following your progress over time. You enter the score of each attempt, and the app converts it to a band, calculates averages and charts the results against your target for each skill. No account is required. Signing in with Google is optional and syncs your data across devices. The interface is in Vietnamese.
 
-* **Customizable current & target band:** click the "⚙ Customize targets" button to set your own current and target band for each skill; all stat cards, charts, and the Overall target update automatically.
-* **Customizable 4-week content & structure:** click each week's theme label, or any day's title/description, to rewrite the study plan to fit your own situation.
-* **28-day weekly tracking:** each day has an editable title and description, directly editable in the interface.
-* **Multi-source score logging:** supports several test types (Cambridge, VOL, Actual Test, Mock Test, Practice C), each with add/delete per attempt.
-* **Score trend charts:** compares results across test types against each skill's target over time.
-* **Overview stats:** current band and delta versus target, updated in real time.
-* **Local storage:** all data — scores as well as customizations — is saved via the browser's `localStorage`, with no backend or account required.
+### Practice sections
 
-## 🛠️ Customize for Your Own Situation
+| Tab | What you record |
+| --- | --- |
+| Cambridge | All four skills |
+| VOL | Listening and Reading, with separate Paper and Online sets |
+| YouPass Collect | Listening and Reading, each with its own list |
+| Simulation Test | Listening and Reading |
+| Actual Test | Listening and Reading |
+| Mock Test | Listening and Reading |
+| Practice C | Listening and Reading |
+| Others | Individual Listening and Reading exercises (correct answers out of total), plus Writing and Speaking |
 
-Since this is a shared project, anyone opening the page first sees the sample plan — but can turn it into their own without touching any code:
+Each attempt can have a date and a note, and you can add or remove attempts as needed.
 
-1. Click **⚙ Customize targets** at the top of the page to enter your current and target band for Listening/Reading/Writing/Speaking.
-2. Click each **week's theme label** (below the Week 1–4 tabs) to change the focus of that phase to match where you are.
-3. Click any **day's title or description** to rewrite the study plan to your own pace and weak points.
-4. A **"Reset to default"** button is available inside the targets panel if you want to go back to the sample band values.
+### Features
 
-Note: these changes are saved via `localStorage`, so they only apply to the browser/device you're using — everyone sharing the same link keeps their own customized version without affecting anyone else's.
+**Band conversion.** For Listening and Reading, enter the number of correct answers out of 40. For Writing and Speaking, enter a score for each criterion (TA, CC, LR, GR for Writing and FC, LR, PR, GR for Speaking). The band of a Writing or Speaking attempt is rounded down to the nearest 0.5. Overall scores are rounded up to the nearest 0.5.
 
-## 📁 Directory Structure
+**Progress tracking.** The top of the page shows the current and target bands you set, the number of attempts per skill, section averages and score trend charts.
+
+**Custom goals.** The **Tùy chỉnh mục tiêu** button changes the current and target band of each skill, or resets them to the defaults.
+
+**Backup and restore.** **Sao lưu** downloads all your data as a JSON file. **Khôi phục** loads that file and overwrites the data in the current browser.
+
+**Cross-device sync.** After Google sign-in, data syncs automatically through Firestore. When the local and account copies differ and the app cannot decide safely, you choose which one to keep, and the other is downloaded as a backup.
+
+**Installable app.** The project is a PWA that can be added to a phone home screen or installed on a computer. The interface is cached, so it still opens offline.
+
+### Run locally
+
+There is no build step and there are no dependencies to install.
+
+```bash
+git clone https://github.com/PandoraGenesis/IELTS_tracker.git
+cd IELTS_tracker
+python -m http.server 8000
+```
+
+Then open `http://localhost:8000`. Opening `index.html` directly also works, but Google sign-in and PWA features will be unavailable.
+
+### Use your own Firebase project
+
+If you fork this repository, create your own Firebase project, enable Google sign-in, create a Firestore database, replace `FIREBASE_CONFIG` in `app.js`, add your domain to the Authorized domains list, and apply the Firestore Rules shown in the Vietnamese section above.
+
+### Data note
+
+Without signing in, data stays in the `localStorage` of the current browser and is lost if browser data is cleared. Back it up regularly.
+
+---
+
+## Cấu trúc thư mục / Project structure
 
 ```text
 IELTS_tracker/
-├── index.html           # Page structure (markup)
-├── style.css            # All interface styles
-├── script.js            # All application logic (rendering, state, storage)
+├── index.html       # Markup
+├── style.css        # Styles
+├── app.js           # App logic, storage and sync
+├── sw.js            # Service worker (offline cache)
+├── manifest.json    # PWA manifest
+├── logo.png
 ├── .gitignore
 ├── LICENSE
 └── README.md
 ```
 
-## 🚀 Installation & Usage
+Khi sửa `index.html`, `style.css`, `app.js` hoặc `logo.png`, hãy tăng số phiên bản của `CACHE_NAME` trong `sw.js` để người dùng nhận được bản mới.
 
-This is a static web app — no build step or dependencies required.
+When you change `index.html`, `style.css`, `app.js` or `logo.png`, bump the `CACHE_NAME` version in `sw.js` so that users receive the update.
 
-#### 1. Run locally
+## Giấy phép / License
 
-```bash
-    git clone https://github.com/PandoraGenesis/IELTS_tracker.git
-    cd IELTS_tracker
-```
-
-Open `index.html` directly in a browser.
-
-#### 2. Run via GitHub Pages
-
-The site is published at:
-
-**🔗 https://pandoragenesis.github.io/IELTS_tracker/**
-
-## ⚠️ Data Note
-
-All entered data (test scores, day titles/descriptions, custom target bands, custom week labels...) is stored in the current browser's `localStorage`. Data does not sync across devices or browsers, and will be lost if browser data is cleared.
-
-## 📜 License
-
-This project was created for personal study purposes and is not intended for commercial use.
+[MIT License](LICENSE)
