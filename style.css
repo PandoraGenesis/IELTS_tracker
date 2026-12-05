@@ -338,23 +338,32 @@
       text-align: center;
     }
 
+    /* Tất cả tab luôn nằm trên 1 hàng và nằm gọn trong khung: chữ co theo bề rộng khung
+       (khung quá hẹp, ví dụ điện thoại nhỏ, thì mới kéo ngang) */
     #main-tabs.week-tabs {
+      container-type: inline-size;
       flex-wrap: nowrap;
-      gap: 12px;
+      gap: 0.8%;
       align-items: stretch;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    #main-tabs.week-tabs::-webkit-scrollbar {
+      display: none;
     }
 
     #main-tabs.week-tabs .week-tab-wrap {
-      flex: 1 1 auto;
+      flex: 1 0 auto;
       min-width: 0;
     }
 
     #main-tabs.week-tabs .week-tab {
-      flex: 1 1 auto;
+      flex: 1 0 auto;
       min-width: 0;
-      padding: 12px 8px;
-      font-size: clamp(10px, 1.7vw, 14px);
-      white-space: normal;
+      padding: 12px 0.5em;
+      font-size: clamp(9px, 1.65cqw, 14px);
+      white-space: nowrap;
     }
 
     #week-number-tabs.week-tabs {
@@ -556,6 +565,7 @@
     #actual-tests,
     #mock-tests,
     #practicec-tests,
+    #youpass-tests,
     #simtest-tests {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -570,6 +580,7 @@
     #actual-tests > .day-card:has(details[open]),
     #mock-tests > .day-card:has(details[open]),
     #practicec-tests > .day-card:has(details[open]),
+    #youpass-tests > .day-card:has(details[open]),
     #simtest-tests > .day-card:has(details[open]) {
       grid-column: 1 / -1;
     }
@@ -583,6 +594,7 @@
     #actual-tests .day-title-row,
     #mock-tests .day-title-row,
     #practicec-tests .day-title-row,
+    #youpass-tests .day-title-row,
     #simtest-tests .day-title-row {
       flex-wrap: nowrap;
       align-items: center;
@@ -593,6 +605,7 @@
     #actual-tests .day-title,
     #mock-tests .day-title,
     #practicec-tests .day-title,
+    #youpass-tests .day-title,
     #simtest-tests .day-title {
       flex: 1 1 auto;
       min-width: 0;
@@ -603,6 +616,7 @@
     #actual-tests .date-wrap,
     #mock-tests .date-wrap,
     #practicec-tests .date-wrap,
+    #youpass-tests .date-wrap,
     #simtest-tests .date-wrap {
       flex: 0 1 140px;
       min-width: 0;
@@ -612,6 +626,7 @@
     #actual-tests .date-input,
     #mock-tests .date-input,
     #practicec-tests .date-input,
+    #youpass-tests .date-input,
     #simtest-tests .date-input {
       width: 100%;
       min-width: 0;
@@ -622,6 +637,7 @@
 #actual-tests .day-card,
 #mock-tests .day-card,
 #practicec-tests .day-card,
+#youpass-tests .day-card,
 #simtest-tests .day-card {
       container-type: inline-size;
     }
@@ -630,6 +646,7 @@
 #actual-tests .day-title,
 #mock-tests .day-title,
 #practicec-tests .day-title,
+#youpass-tests .day-title,
 #simtest-tests .day-title {
       white-space: nowrap;
       overflow: hidden;
@@ -641,6 +658,7 @@
 #actual-tests .date-wrap,
 #mock-tests .date-wrap,
 #practicec-tests .date-wrap,
+#youpass-tests .date-wrap,
 #simtest-tests .date-wrap {
       flex: 0 0 clamp(96px, 34cqw, 140px);
     }
@@ -649,6 +667,7 @@
 #actual-tests .date-input,
 #mock-tests .date-input,
 #practicec-tests .date-input,
+#youpass-tests .date-input,
 #simtest-tests .date-input {
       font-size: clamp(10px, 3.2cqw, 12px);
     }
@@ -659,6 +678,7 @@
       #actual-tests .day-title-row,
       #mock-tests .day-title-row,
       #practicec-tests .day-title-row,
+      #youpass-tests .day-title-row,
       #simtest-tests .day-title-row {
         padding-right: 0 !important;
         gap: 4px;
@@ -668,6 +688,7 @@
       #actual-tests .day-title,
       #mock-tests .day-title,
       #practicec-tests .day-title,
+      #youpass-tests .day-title,
       #simtest-tests .day-title {
         font-size: clamp(8px, 2.7vw, 11px);
         white-space: nowrap;
@@ -679,6 +700,7 @@
       #actual-tests .date-wrap,
       #mock-tests .date-wrap,
       #practicec-tests .date-wrap,
+      #youpass-tests .date-wrap,
       #simtest-tests .date-wrap {
         flex: 0 0 74px;
       }
@@ -687,6 +709,7 @@
       #actual-tests .date-input,
       #mock-tests .date-input,
       #practicec-tests .date-input,
+      #youpass-tests .date-input,
       #simtest-tests .date-input {
         font-size: 9px;
         padding: 4px 14px 4px 4px;
@@ -696,6 +719,7 @@
       #actual-tests .date-icon-btn,
       #mock-tests .date-icon-btn,
       #practicec-tests .date-icon-btn,
+      #youpass-tests .date-icon-btn,
       #simtest-tests .date-icon-btn {
         right: 2px;
         width: 12px;
@@ -706,6 +730,7 @@
       #actual-tests .date-icon,
       #mock-tests .date-icon,
       #practicec-tests .date-icon,
+      #youpass-tests .date-icon,
       #simtest-tests .date-icon {
         width: 10px;
         height: 10px;
@@ -716,6 +741,7 @@
       #actual-tests .test-delete-btn,
       #mock-tests .test-delete-btn,
       #practicec-tests .test-delete-btn,
+      #youpass-tests .test-delete-btn,
       #simtest-tests .test-delete-btn {
         top: -8px;
         right: -6px;
@@ -743,6 +769,7 @@
       #actual-tests .band-grid-lr,
       #mock-tests .band-grid-lr,
       #practicec-tests .band-grid-lr,
+      #youpass-tests .band-grid-lr,
       #simtest-tests .band-grid-lr {
         gap: 6px;
       }
@@ -751,6 +778,7 @@
       #actual-tests .band-grid-lr .band-field label,
       #mock-tests .band-grid-lr .band-field label,
       #practicec-tests .band-grid-lr .band-field label,
+      #youpass-tests .band-grid-lr .band-field label,
       #simtest-tests .band-grid-lr .band-field label {
         font-size: 10px;
         letter-spacing: 0;
@@ -760,6 +788,7 @@
       #actual-tests .band-grid-lr .band-field input,
       #mock-tests .band-grid-lr .band-field input,
       #practicec-tests .band-grid-lr .band-field input,
+      #youpass-tests .band-grid-lr .band-field input,
       #simtest-tests .band-grid-lr .band-field input {
         font-size: 13px;
         padding: 8px 2px;
@@ -774,7 +803,9 @@
       #mock-tests .band-grid-lr input::-webkit-inner-spin-button,
       #practicec-tests .band-grid-lr input::-webkit-outer-spin-button,
       #practicec-tests .band-grid-lr input::-webkit-inner-spin-button,
+      #youpass-tests .band-grid-lr input::-webkit-outer-spin-button,
       #simtest-tests .band-grid-lr input::-webkit-outer-spin-button,
+      #youpass-tests .band-grid-lr input::-webkit-inner-spin-button,
       #simtest-tests .band-grid-lr input::-webkit-inner-spin-button {
         -webkit-appearance: none;
         margin: 0;
@@ -784,6 +815,7 @@
       #actual-tests .band-grid-lr .raw-band-out,
       #mock-tests .band-grid-lr .raw-band-out,
       #practicec-tests .band-grid-lr .raw-band-out,
+      #youpass-tests .band-grid-lr .raw-band-out,
       #simtest-tests .band-grid-lr .raw-band-out {
         font-size: 11px;
         padding: 4px 4px;
@@ -796,6 +828,7 @@
       #actual-tests,
       #mock-tests,
       #practicec-tests,
+      #youpass-tests,
       #simtest-tests {
         column-gap: 8px;
       }
@@ -807,6 +840,7 @@
       #actual-tests .day-card,
       #mock-tests .day-card,
       #practicec-tests .day-card,
+      #youpass-tests .day-card,
       #simtest-tests .day-card {
         padding: 12px;
       }
@@ -1089,6 +1123,7 @@
     #actual-tests .band-grid-lr,
     #mock-tests .band-grid-lr,
     #practicec-tests .band-grid-lr,
+    #youpass-tests .band-grid-lr,
     #simtest-tests .band-grid-lr {
       flex-wrap: nowrap;
       gap: 12px;
@@ -1098,6 +1133,7 @@
     #actual-tests .band-grid-lr .band-field,
     #mock-tests .band-grid-lr .band-field,
     #practicec-tests .band-grid-lr .band-field,
+    #youpass-tests .band-grid-lr .band-field,
     #simtest-tests .band-grid-lr .band-field {
       width: auto;
       flex: 1 1 0;
@@ -1109,6 +1145,7 @@
     #actual-tests .band-grid-lr .raw-band-out,
     #mock-tests .band-grid-lr .raw-band-out,
     #practicec-tests .band-grid-lr .raw-band-out,
+    #youpass-tests .band-grid-lr .raw-band-out,
     #simtest-tests .band-grid-lr .raw-band-out {
       padding: 5px 6px;
     }
@@ -1829,33 +1866,28 @@
       word-wrap: break-word;
     }
 
-/* Điện thoại: hàng tab luôn 1 hàng, vuốt ngang nếu không đủ chỗ */
+/* Điện thoại: cả 8 tab nằm gọn trong 1 hàng, chữ nhỏ lại và được xuống dòng trong từng nút */
 @media(max-width:640px) {
   #main-tabs.week-tabs {
-    overflow-x: auto;
-    overflow-y: hidden;
-    padding: 8px 2px 6px;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
-  }
-
-  #main-tabs.week-tabs::-webkit-scrollbar {
-    display: none;
+    overflow: visible;
+    padding: 8px 0 6px;
+    gap: 3px;
   }
 
   #main-tabs.week-tabs .week-tab-wrap {
-    flex: 0 0 auto;
+    flex: 1 1 0;
+    min-width: 0;
   }
 
   #main-tabs.week-tabs .week-tab {
-    flex: 0 0 auto;
-    padding: 9px 12px;
-    font-size: 12px;
-    white-space: nowrap;
-  }
-
-  #main-tabs.week-tabs {
-    gap: 10px;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 8px 2px;
+    font-size: clamp(7px, 2.5cqw, 12px);
+    line-height: 1.15;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    border-width: 1.5px;
   }
 }
 
@@ -1886,3 +1918,21 @@
     padding: 12px 6px !important;
   }
 }
+
+    /* Viền rõ hơn cho ô ngày và các ô nhập điểm */
+    :root {
+      --border-strong: #B4C0D6;
+    }
+
+    .band-field input,
+    .raw-score-row input,
+    .date-input {
+      border: 1.5px solid var(--border-strong);
+    }
+
+    .band-field input:focus,
+    .raw-score-row input:focus,
+    .date-input:focus {
+      border-color: var(--accent);
+      outline: none;
+    }

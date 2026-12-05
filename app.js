@@ -171,7 +171,7 @@ const SKILLS = [
     }
 
     const COMPLETION_MAX_KEY = 'ielts-tracker-completion-max';
-    let completionMax = { volpaper: 10, volonline: 10, cam: 21, actual: 6, mock: 20, practicec: 3, simtest: 3 };
+    let completionMax = { volpaper: 10, volonline: 10, cam: 21, actual: 6, mock: 20, practicec: 3, simtest: 3, yplistening: 10, ypreading: 10 };
     try {
       const savedCompletionMax = JSON.parse(localStorage.getItem(COMPLETION_MAX_KEY) || '{}');
       // Dữ liệu cũ dùng chung 1 số ô "vol" -> chuyển thành số ô riêng cho Paper và Online
@@ -201,6 +201,7 @@ const SKILLS = [
       else if (cat === 'mock') renderMockSection();
       else if (cat === 'practicec') renderPracticeCSection();
       else if (cat === 'simtest') renderSimTestSection();
+      else if (cat === 'yplistening' || cat === 'ypreading') renderYouPassSection();
     }
 
     function completionLegendHtml() {
@@ -559,7 +560,7 @@ const SKILLS = [
 
     function renderVolTestSummary() {
       const tests = getVolFormatTests(currentVol(), activeVolFormat);
-      document.getElementById('vol-test-summary').innerHTML = testSummaryHtml(tests, 'vol-test-');
+      document.getElementById('vol-test-summary').innerHTML = testSummaryHtmlLR(tests, 'vol-test-');
     }
 
     function renderVolSection() {
@@ -1130,6 +1131,120 @@ const SKILLS = [
       return '<div class="title-editable" contenteditable="true" data-placeholder="' + placeholderText + '" data-kind="' + kindName + '" ' + extraAttrs + '>' + escapeHtml(value || '') + '</div>';
     }
 
+    /* ===== YouPass Collect: Listening và Reading, mỗi phần có các mục Test giống Simulation Test ===== */
+    const YOUPASS_STORAGE_KEY = 'ielts-tracker-youpass';
+    let youpass = {};
+    try { youpass = JSON.parse(localStorage.getItem(YOUPASS_STORAGE_KEY) || '{}'); } catch (e) { youpass = {}; }
+    if (!youpass || typeof youpass !== 'object') youpass = {};
+    const YP_SKILLS = LR_SKILLS;
+    let activeYpSkill = 'listening';
+    const activeYpNumber = { listening: 1, reading: 1 };
+
+    function saveYouPass() {
+      try { localStorage.setItem(YOUPASS_STORAGE_KEY, JSON.stringify(youpass)); } catch (e) { console.error(e); }
+    }
+
+    function ypSkill(key) {
+      return YP_SKILLS.find((s) => s.key === key) || YP_SKILLS[0];
+    }
+
+    function getYpUnit(skill, n) {
+      if (!youpass[skill]) youpass[skill] = {};
+      if (!youpass[skill][n]) youpass[skill][n] = { tests: [{}], completed: false };
+      return youpass[skill][n];
+    }
+
+    function ypCatKey(skill) { return 'yp' + skill; }
+
+    function ypAttrs(skill, n, idx) {
+      return 'data-ypskill="' + skill + '" data-ypnum="' + n + '"' + (idx !== undefined ? ' data-test="' + idx + '"' : '');
+    }
+
+    function computeYpAverage(skill, n) {
+      const unit = getYpUnit(skill, n);
+      let sum = 0, count = 0;
+      unit.tests.forEach((t) => {
+        const v = t[skill];
+        if (v !== undefined && v !== null && v !== '') { sum += parseFloat(v); count += 1; }
+      });
+      const avg = count > 0 ? sum / count : null;
+      return { avg: avg, overall: avg !== null ? ceilHalf(avg) : null };
+    }
+
+    function renderYpSkillTabs() {
+      document.getElementById('youpass-skill-tabs').innerHTML = YP_SKILLS.map((s) =>
+        '<button type="button" class="week-tab' + (activeYpSkill === s.key ? ' active' : '') + '" data-action="select-yp-skill" data-ypskill="' + s.key + '">' + s.label + '</button>'
+      ).join('');
+    }
+
+    function renderYpTestSummary() {
+      const skill = activeYpSkill;
+      const unit = getYpUnit(skill, activeYpNumber[skill]);
+      const cells = unit.tests.map((test, idx) => {
+        const filled = test[skill] !== undefined && test[skill] !== null && test[skill] !== '';
+        const style = filled ? { bg: 'var(--success)', border: 'var(--success)', color: '#FFFFFF' } : { bg: 'var(--inset)', border: 'var(--border)', color: 'var(--ink-muted)' };
+        return '<div class="summary-cell">'
+          + '<div class="summary-badge" data-action="scroll-to-test" data-target="yp-test-' + idx + '" style="cursor:pointer; background:' + style.bg + '; border-color:' + style.border + '; color:' + style.color + ';">'
+          + (idx + 1) + '</div></div>';
+      }).join('');
+      document.getElementById('youpass-test-summary').innerHTML =
+        '<div class="week-summary-head"><span style="color:var(--ink-muted)">Test</span></div>'
+        + '<div class="circle-wrap-grid" style="grid-template-columns:repeat(' + Math.max(unit.tests.length, 1) + ',minmax(0,1fr));">' + cells + '</div>'
+        + '<div style="display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; font-size:11px; color:var(--ink-muted);">'
+        + '<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--inset);border:1px solid var(--border);margin-right:4px;"></span>Chưa có điểm</span>'
+        + '<span><span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--success);margin-right:4px;"></span>Đã có điểm</span>'
+        + '</div>';
+    }
+
+    function renderYpTests() {
+      const skill = activeYpSkill;
+      const sk = ypSkill(skill);
+      const n = activeYpNumber[skill];
+      const unit = getYpUnit(skill, n);
+      const html = unit.tests.map((test, idx) => {
+        const attrs = ypAttrs(skill, n, idx);
+        const title = 'TEST ' + (idx + 1) + ' / YOUPASS ' + sk.label.toUpperCase();
+        return '<div class="day-card" id="yp-test-' + idx + '" style="margin-bottom:12px;">'
+          + '<button type="button" class="test-delete-btn" data-action="delete-yp-test" ' + attrs + '>×</button>'
+          + '<div class="day-title-row" style="padding-right:28px;"><span class="day-title">' + title + '</span>'
+          + dateFieldHtml(test.date, 'yp-', attrs)
+          + '</div>'
+          + '<div class="band-grid-lr">' + bandFieldHtml(sk, test, attrs, 'yp-') + '</div>'
+          + noteFieldHtml(test.note || '', 'yp-note', attrs, 'Ghi chú cho bài test này…', true)
+          + '</div>';
+      }).join('');
+      document.getElementById('youpass-tests').innerHTML = html;
+
+      document.getElementById('youpass-actions').innerHTML =
+        '<button type="button" class="week-tab action-add" data-action="add-yp-test" data-ypskill="' + skill + '" data-ypnum="' + n + '">+ Thêm ô</button>'
+        + '<button type="button" class="week-tab action-end" data-action="end-yp" data-ypskill="' + skill + '" data-ypnum="' + n + '">Kết thúc YouPass ' + sk.label + '</button>';
+    }
+
+    function renderYpSummary() {
+      const skill = activeYpSkill;
+      const sk = ypSkill(skill);
+      const n = activeYpNumber[skill];
+      const unit = getYpUnit(skill, n);
+      const wrap = document.getElementById('youpass-summary-wrap');
+      if (!unit.completed) { wrap.innerHTML = ''; return; }
+      const r = computeYpAverage(skill, n);
+      wrap.innerHTML =
+        '<div class="section-label">Tổng hợp YouPass ' + sk.label + '</div>'
+        + '<div class="stats-grid" style="margin-bottom:12px; grid-template-columns:repeat(2, minmax(0, 1fr));">'
+        + '<div class="stat-card" style="border-top-color:' + sk.color + '"><div class="stat-label">' + sk.label + ' trung bình</div>'
+        + '<div class="stat-value-row"><span class="stat-value">' + (r.avg !== null ? r.avg.toFixed(1) : '—') + '</span></div></div>'
+        + '<div class="stat-card" style="border-top-color:' + sk.color + '"><div class="stat-label">Overall YouPass ' + sk.label + '</div>'
+        + '<div class="stat-value-row"><span class="stat-value">' + (r.overall !== null ? r.overall.toFixed(1) : '—') + '</span></div></div>'
+        + '</div>';
+    }
+
+    function renderYouPassSection() {
+      renderYpSkillTabs();
+      renderYpTestSummary();
+      renderYpTests();
+      renderYpSummary();
+    }
+
     const WRITING_STORAGE_KEY = 'ielts-tracker-writing';
     let writings = {};
     try { writings = JSON.parse(localStorage.getItem(WRITING_STORAGE_KEY) || '{}'); } catch (e) { writings = {}; }
@@ -1321,13 +1436,9 @@ const SKILLS = [
       if (OTHERS_ITEMS.map((it) => it.key).indexOf(activeOthersItem) === -1) {
         activeOthersItem = OTHERS_ITEMS[0].key;
       }
-      const cells = OTHERS_ITEMS.map((it) => {
-        const isActive = it.key === activeOthersItem;
-        return '<div class="summary-badge-pill' + (isActive ? ' active' : '') + '" data-action="select-others-item" data-key="' + it.key + '">' + it.label + '</div>';
-      }).join('');
-      document.getElementById('others-test-summary').innerHTML =
-        '<div class="week-summary-head"><span style="color:var(--ink-muted)">Test</span></div>'
-        + '<div style="display:flex; gap:10px; flex-wrap:wrap; justify-content:center;">' + cells + '</div>';
+      document.getElementById('others-test-summary').innerHTML = OTHERS_ITEMS.map((it) =>
+        '<button type="button" class="week-tab' + (it.key === activeOthersItem ? ' active' : '') + '" data-action="select-others-item" data-key="' + it.key + '">' + it.label + '</button>'
+      ).join('');
     }
 
     function othersScoreText(record) {
@@ -2161,10 +2272,11 @@ const SKILLS = [
       document.getElementById('legend-grid').innerHTML = skillItems;
     }
 
-    const CATEGORY_TABS = ['cam', 'vol', 'simtest', 'actual', 'mock', 'practicec', 'others'];
+    const CATEGORY_TABS = ['cam', 'vol', 'youpass', 'simtest', 'actual', 'mock', 'practicec', 'others'];
     const ALL_MAIN_TABS = [
       { id: 'cam', label: 'Cambridge' },
       { id: 'vol', label: 'VOL' },
+      { id: 'youpass', label: 'YouPass Collect' },
       { id: 'simtest', label: 'Simulation Test' },
       { id: 'actual', label: 'Actual Test' },
       { id: 'mock', label: 'Mock Test' },
@@ -2209,6 +2321,7 @@ const SKILLS = [
       const mockContent = document.getElementById('mock-content');
       const practiceCContent = document.getElementById('practicec-content');
       const simTestContent = document.getElementById('simtest-content');
+      const youpassContent = document.getElementById('youpass-content');
       const othersContent = document.getElementById('others-content');
       const weekContent = document.getElementById('week-content');
       const captionWrap = document.getElementById('week-caption-wrap');
@@ -2220,6 +2333,7 @@ const SKILLS = [
       mockContent.style.display = mainTab === 'mock' ? '' : 'none';
       practiceCContent.style.display = mainTab === 'practicec' ? '' : 'none';
       simTestContent.style.display = mainTab === 'simtest' ? '' : 'none';
+      youpassContent.style.display = mainTab === 'youpass' ? '' : 'none';
       othersContent.style.display = mainTab === 'others' ? '' : 'none';
       updateOthersVisibility();
       if (weekContent) weekContent.style.display = !isCategoryTab ? '' : 'none';
@@ -2325,24 +2439,40 @@ const SKILLS = [
     const hasScore = (v) => v !== undefined && v !== null && String(v).trim() !== '';
 
     function renderTopStatsBoard() {
+      /* TEST: chỉ lấy từ Cambridge (bài có từ 2 kỹ năng trở lên) */
       let testCount = 0;
-      const checkTest = (t) => {
-        if (countFilledSkills(t) >= 2) testCount++;
-      };
+      Object.values(cams).forEach((c) => {
+        if (c && c.tests) c.tests.forEach((t) => { if (countFilledSkills(t) >= 2) testCount++; });
+      });
 
-      Object.values(cams).forEach(c => c && c.tests && c.tests.forEach(checkTest));
-      const checkVolTest = (t) => {
-        if (VOL_SKILLS.filter((s) => t[s.key] !== undefined && t[s.key] !== null && t[s.key] !== '').length >= 2) testCount++;
+      /* LISTENING / READING: đếm các ô điểm đã điền, theo các mục từ VOL đến Others */
+      const lrCounts = { listening: 0, reading: 0 };
+      const countTests = (tests) => {
+        if (!Array.isArray(tests)) return;
+        tests.forEach((t) => {
+          if (!t) return;
+          if (hasScore(t.listening)) lrCounts.listening++;
+          if (hasScore(t.reading)) lrCounts.reading++;
+        });
       };
-      Object.values(vols).forEach(v => {
+      Object.values(vols).forEach((v) => {
         if (v && v.formats) {
-          if (v.formats.paper && v.formats.paper.tests) v.formats.paper.tests.forEach(checkVolTest);
-          if (v.formats.online && v.formats.online.tests) v.formats.online.tests.forEach(checkVolTest);
+          if (v.formats.paper) countTests(v.formats.paper.tests);
+          if (v.formats.online) countTests(v.formats.online.tests);
         }
       });
-      Object.values(actuals).forEach(a => a && a.tests && a.tests.forEach(checkTest));
-      Object.values(mocks).forEach(m => m && m.tests && m.tests.forEach(checkTest));
-      Object.values(simtests).forEach(s => s && s.tests && s.tests.forEach(checkTest));
+      ['listening', 'reading'].forEach((sk) => {
+        Object.values(youpass[sk] || {}).forEach((u) => {
+          if (u && Array.isArray(u.tests)) u.tests.forEach((t) => { if (t && hasScore(t[sk])) lrCounts[sk]++; });
+        });
+      });
+      [simtests, actuals, mocks, practicecs].forEach((store) => {
+        Object.values(store).forEach((u) => { if (u) countTests(u.tests); });
+      });
+      ['listening', 'reading'].forEach((sk) => {
+        const arr = othersData[sk];
+        if (Array.isArray(arr)) lrCounts[sk] += arr.filter((r) => r && hasScore(r.correct) && hasScore(r.total)).length;
+      });
 
       let writingCount = 0;
       Object.values(writings).forEach(arr => {
@@ -2358,13 +2488,8 @@ const SKILLS = [
         }
       });
 
-      const othersCount = (key) => {
-        const arr = othersData[key];
-        if (!Array.isArray(arr)) return 0;
-        return arr.filter(r => r && hasScore(r.correct) && hasScore(r.total)).length;
-      };
-      const listeningCount = othersCount('listening');
-      const readingCount = othersCount('reading');
+      const listeningCount = lrCounts.listening;
+      const readingCount = lrCounts.reading;
       const lisColor = (SKILLS.find(s => s.key === 'listening') || {}).color || '#0E9488';
       const readColor = (SKILLS.find(s => s.key === 'reading') || {}).color || '#C08A12';
       const extraCard = (label, color, count) => `
@@ -2430,10 +2555,18 @@ const SKILLS = [
       renderMockSection();
       renderPracticeCSection();
       renderSimTestSection();
+      renderYouPassSection();
       renderMainTabs();
       renderWeekSummary();
       renderDayList();
     }
+
+    /* Bảng đếm đầu trang tự cập nhật sau mỗi lần nhập hoặc bấm */
+    ['input', 'click'].forEach((evName) => {
+      document.addEventListener(evName, () => {
+        setTimeout(() => { try { renderTopStatsBoard(); } catch (e) { /* chưa sẵn sàng */ } }, 0);
+      });
+    });
 
     document.addEventListener('input', (ev) => {
       const t = ev.target;
@@ -2835,6 +2968,39 @@ const SKILLS = [
         renderSimTestTestSummary();
         const out = t.closest('.band-field').querySelector('.raw-band-out');
         if (out) out.textContent = 'Band: ' + (band !== null ? band.toFixed(1) : '—');
+      } else if (t.dataset.kind === 'yp-raw') {
+        const sk = t.dataset.ypskill, n = parseInt(t.dataset.ypnum, 10), ti = parseInt(t.dataset.test, 10), skill = t.dataset.field;
+        const band = rawToBand(skill, t.value);
+        const unit = getYpUnit(sk, n);
+        unit.tests[ti] = unit.tests[ti] || {};
+        unit.tests[ti][skill + 'Raw'] = t.value;
+        unit.tests[ti][skill] = band !== null ? String(band) : '';
+        saveYouPass();
+        renderYpSummary();
+        renderYpTestSummary();
+        const out = t.closest('.band-field').querySelector('.raw-band-out');
+        if (out) out.textContent = 'Band: ' + (band !== null ? band.toFixed(1) : '—');
+      } else if (t.dataset.kind === 'yp-note') {
+        const unit = getYpUnit(t.dataset.ypskill, parseInt(t.dataset.ypnum, 10)), ti = parseInt(t.dataset.test, 10);
+        unit.tests[ti] = unit.tests[ti] || {};
+        unit.tests[ti].note = t.innerHTML;
+        saveYouPass();
+      } else if (t.dataset.kind === 'yp-date') {
+        const unit = getYpUnit(t.dataset.ypskill, parseInt(t.dataset.ypnum, 10)), ti = parseInt(t.dataset.test, 10);
+        unit.tests[ti] = unit.tests[ti] || {};
+        unit.tests[ti].date = isoToDdmmyyyy(t.value);
+        saveYouPass();
+        renderYpTests();
+      } else if (t.dataset.kind === 'yp-date-text') {
+        const formatted = formatDateTyping(t.value);
+        if (formatted !== t.value) {
+          t.value = formatted;
+          t.setSelectionRange(formatted.length, formatted.length);
+        }
+        const unit = getYpUnit(t.dataset.ypskill, parseInt(t.dataset.ypnum, 10)), ti = parseInt(t.dataset.test, 10);
+        unit.tests[ti] = unit.tests[ti] || {};
+        unit.tests[ti].date = formatted;
+        saveYouPass();
       } else if (t.dataset.kind === 'others-correct' || t.dataset.kind === 'others-total') {
         const record = getOthersEntries(t.dataset.othersItem)[parseInt(t.dataset.idx, 10)];
         record[t.dataset.kind === 'others-correct' ? 'correct' : 'total'] = t.value;
@@ -3004,6 +3170,10 @@ const SKILLS = [
           if (cat === 'mock' && activeMock > completionMax.mock) activeMock = completionMax.mock;
           if (cat === 'practicec' && activePracticeC > completionMax.practicec) activePracticeC = completionMax.practicec;
           if (cat === 'simtest' && activeSimTest > completionMax.simtest) activeSimTest = completionMax.simtest;
+          if (cat === 'yplistening' || cat === 'ypreading') {
+            const sk = cat.slice(2);
+            if (activeYpNumber[sk] > completionMax[cat]) activeYpNumber[sk] = completionMax[cat];
+          }
           saveCompletionMax();
         }
         rerenderCompletionForCat(cat);
@@ -3137,6 +3307,25 @@ const SKILLS = [
         st.tests.splice(ti, 1);
         saveSimTests();
         renderSimTestSection();
+      } else if (t.dataset.action === 'select-yp-skill') {
+        activeYpSkill = t.dataset.ypskill;
+        renderYouPassSection();
+      } else if (t.dataset.action === 'select-yp-number') {
+        activeYpSkill = t.dataset.ypskill;
+        activeYpNumber[activeYpSkill] = parseInt(t.dataset.ypnum, 10);
+        renderYouPassSection();
+      } else if (t.dataset.action === 'add-yp-test') {
+        getYpUnit(t.dataset.ypskill, parseInt(t.dataset.ypnum, 10)).tests.push({});
+        saveYouPass();
+        renderYouPassSection();
+      } else if (t.dataset.action === 'end-yp') {
+        getYpUnit(t.dataset.ypskill, parseInt(t.dataset.ypnum, 10)).completed = true;
+        saveYouPass();
+        renderYouPassSection();
+      } else if (t.dataset.action === 'delete-yp-test') {
+        getYpUnit(t.dataset.ypskill, parseInt(t.dataset.ypnum, 10)).tests.splice(parseInt(t.dataset.test, 10), 1);
+        saveYouPass();
+        renderYouPassSection();
       } else if (t.dataset.action === 'select-others-item') {
         activeOthersItem = t.dataset.key;
         renderOthersSection();
